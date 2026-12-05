@@ -1,53 +1,100 @@
+"""Weekly run: python run.py  (or python run.py --data path/to/file.xlsx)"""
 import argparse
+import glob
 import os
 import sys
+from datetime import date
 
-# Add the current directory to sys.path so we can import the src module
-sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
+import yaml
 
-from orchestrator import Orchestrator
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from src.search_term_guard import AUTO, HUMAN, SearchTermGuard  # noqa: E402
+
+
+def newest_dataset():
+    files = glob.glob(os.path.join(HERE, "data", "*.xlsx"))
+    if not files:
+        sys.exit("No .xlsx found in data/. Put the dataset there or pass --data PATH.")
+    return max(files, key=os.path.getmtime)
+
+
+def write_summary(path, data_file, changes, signal, window_days):
+    auto = changes[changes["tier"] == AUTO] if not changes.empty else changes
+    human = changes[changes["tier"] == HUMAN] if not changes.empty else changes
+    neg = changes[changes["action"].str.contains("negative")] if not changes.empty else changes
+    waste_90d = neg["cost_90d"].sum() if not neg.empty else 0
+    total_month = waste_90d * 30 / window_days
+    L = [f"# Search Term Guard: weekly report ({date.today():%Y-%m-%d})", "",
+         f"Dataset: `{os.path.basename(data_file)}`", "", "## In plain language", ""]
+    if neg.empty:
+        L.append("No search terms are wasting money this week. Nothing to do.")
+    else:
+        L.append(f"Google is spending about **${total_month:,.0f}/month** on {len(neg)} search terms that "
+                 f"produced **zero CRM leads** in the last {window_days} days (job seekers, people wanting free "
+                 f"tools, competitors' customers looking for their login page).")
+        a = auto["est_monthly_saving"].sum() if not auto.empty else 0
+        L.append(f"- **{len(auto)} changes are safe to apply automatically** (clear junk intent, blocking them "
+                 f"is easy to undo). They save about **${a:,.0f}/month**. File: `auto_apply_negatives.csv`.")
+        L.append(f"- **{len(human)} changes need your approval** because they touch on-topic terms, terms that "
+                 f"do produce leads, or a large share of one campaign. File: `proposed_changes.csv`.")
+    if not signal.empty:
+        L += ["", "## Warning: Google's conversion signal is inflated", "",
+              "In the latest month these campaigns report far more platform conversions per CRM lead than before. "
+              "Smart Bidding is optimising toward that inflated number, which is why junk terms look like "
+              "they convert. **Needs approval:** set 'Pricing Page View' (or whatever action was added) to "
+              "Secondary so bidding optimises on real leads.", "",
+              "| Campaign | Earlier months (platform conv per CRM lead) | Latest month |", "|---|---|---|"]
+        L += [f"| {c} | {r.baseline_ratio} | {r.latest_ratio} |" for c, r in signal.iterrows()]
+    if not changes.empty:
+        L += ["", "## All proposed changes", "", "| Tier | Action | Term | Campaign | 90d cost | CRM leads | Why |",
+              "|---|---|---|---|---|---|---|"]
+        L += [f"| {r.tier} | {r.action} | {r.term} | {r.campaign} | ${r.cost_90d:,.0f} | {r.crm_leads} | {r.reason} |"
+              for r in changes.itertuples()]
+    L += ["", "## What the bot does on its own vs. what needs a human", "",
+          "- **On its own:** exact-match negatives for zero-lead terms with clear junk intent, only while the batch "
+          "stays under the per-campaign spend cap and never for protected (brand) terms.",
+          "- **Needs a human:** blocking on-topic terms, bid or match-type changes on terms that produce leads, "
+          "conversion-action changes, and anything over the cap.",
+          "- **Undo rule:** if a campaign's CRM leads drop more than 15% over the 4 weeks after a batch is "
+          "applied, review and remove that batch's negatives."]
+    with open(path, "w") as f:
+        f.write("\n".join(L) + "\n")
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Relay Cloud Demand Gen Engine")
-    parser.add_argument("--data", required=True, help="Path to the Excel dataset")
-    parser.add_argument("--config", default="config.yaml", help="Path to the config file")
-    parser.add_argument("--output", default="output", help="Directory to save results")
+    ap = argparse.ArgumentParser(description="Search Term Guard: weekly wasted-spend check")
+    ap.add_argument("--data", help="Path to the dataset .xlsx (default: newest file in data/)")
+    ap.add_argument("--config", default=os.path.join(HERE, "config.yaml"))
+    ap.add_argument("--output", default=os.path.join(HERE, "output"))
+    args = ap.parse_args()
 
-    args = parser.parse_args()
+    data_file = args.data or newest_dataset()
+    with open(args.config) as f:
+        cfg = yaml.safe_load(f)
+    guard = SearchTermGuard(cfg)
+    st, platform, crm = guard.load(data_file)
+    changes = guard.analyse(st, platform)
+    signal = guard.signal_check(platform, crm)
 
-    # Initialize the orchestrator
-    # Note: we use the absolute path for config relative to the run.py
-    config_path = os.path.join(os.path.dirname(__file__), args.config)
+    os.makedirs(args.output, exist_ok=True)
+    cols = ["tier", "action", "term", "campaign", "match_type", "cost_90d", "platform_conv", "crm_leads",
+            "est_monthly_saving", "reason"]
+    if changes.empty:
+        changes = changes.reindex(columns=cols)
+    changes[cols].to_csv(os.path.join(args.output, "proposed_changes.csv"), index=False)
+    # Google Ads Editor bulk-upload format for the auto tier
+    auto = changes[changes["tier"] == AUTO]
+    auto.assign(**{"Campaign": auto["campaign"], "Keyword": "[" + auto["term"] + "]",
+                   "Criterion Type": "Negative exact"})[["Campaign", "Keyword", "Criterion Type"]] \
+        .to_csv(os.path.join(args.output, "auto_apply_negatives.csv"), index=False)
+    write_summary(os.path.join(args.output, "summary.md"), data_file, changes, signal, cfg["window_days"])
 
-    orchestrator = Orchestrator(
-        data_path=args.data,
-        config_path=config_path,
-        output_dir=args.output
-    )
+    print(f"Read {len(st)} search terms from {os.path.basename(data_file)}")
+    print(f"{(changes['tier'] == AUTO).sum()} auto-apply, {(changes['tier'] == HUMAN).sum()} need approval, "
+          f"{len(signal)} conversion-signal warnings")
+    print(f"Wrote summary.md, proposed_changes.csv, auto_apply_negatives.csv to {args.output}")
 
-    try:
-        # 1. Load the data
-        orchestrator.load_data()
-
-        # 2. Run the analysis (Detection + Growth)
-        orchestrator.run_analysis()
-
-        # 3. Generate the outputs (CSV, MD, and HTML Dashboard)
-        orchestrator.save_results()
-
-        # 4. Run the visualizer (The Dashboard)
-        from visualizer import Visualizer
-        visualizer = Visualizer(orchestrator.output_dir)
-        visualizer.create_dashboard(orchestrator.analysis_results, args.data)
-
-        print("\n✅ SUCCESS: All tasks completed. Check the /output folder for results.")
-
-    except Exception as e:
-        print(f"\n❌ ERROR: An error occurred during execution: {e}")
-        import traceback
-        traceback.print_exc()
-        sys.exit(1)
 
 if __name__ == "__main__":
     main()
-EOF

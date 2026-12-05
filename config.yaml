@@ -1,27 +1,51 @@
+# Search Term Guard: weekly config. Edit thresholds here, not in code.
+
+# Tab and column names. If the export changes, update these instead of the code.
+sheets:
+  search_terms: "Search Terms (last 90d)"
+  platform: "Platform Performance"
+  crm: "CRM Funnel"
+
+columns:
+  term: "Search Term"
+  campaign: "Campaign"
+  match_type: "Match Type"
+  clicks: "Clicks"
+  cost: "Cost ($)"
+  platform_conv: "Platform Conversions"
+  crm_leads: "CRM Leads"
+
+# Days covered by the search term report (used to turn spend into a monthly figure).
+window_days: 90
+
 thresholds:
-  conversion_gap_percent: 15
-  search_term_cost_threshold: 100
-  min_engagment_time_sec: 45
-  activation_rate_target: 0.05
+  # A term must have spent at least this much before we judge it.
+  min_spend_to_judge: 300
+  # Zero-lead term with no junk intent: needs this much spend before we propose a negative.
+  min_spend_no_intent_match: 750
+  # A term whose CPL is this many times the campaign's median CPL is flagged as "expensive".
+  expensive_cpl_multiple: 1.5
+  # Auto-apply negatives are capped at this share of a campaign's real spend in the window.
+  # Above the cap the whole batch for that campaign goes to a human: when that much of a
+  # campaign is junk, the question is whether the campaign should exist, not just which negatives.
+  max_auto_share_of_campaign_spend: 0.40
+  # Alert when platform conversions per CRM lead in the latest month are this many times
+  # the best earlier month = a new conversion action is inflating the signal.
+  platform_to_crm_ratio_alert: 1.5
 
-junk_keywords:
-  - "free"
-  - "jobs"
-  - "how to"
-  - "template"
-  - "cheap"
-  - "receptionist"
-  - "generator"
-  - "salary"
-  - "career"
+# Low-intent patterns (regex, case-insensitive). Each has a plain-language reason.
+junk_intent:
+  - pattern: "\\b(jobs?|careers?|salary|hiring|remote)\\b"
+    reason: "Job seeker, not a buyer"
+  - pattern: "\\bfree\\b"
+    reason: "Looking for a free consumer tool"
+  - pattern: "\\b(login|log in|sign in|status|support|outage|down)\\b"
+    reason: "Existing customer of a competitor looking for their own account or support"
+  - pattern: "\\b(voice changer|voice generator|text to speech)\\b"
+    reason: "Consumer voice or TTS tool, not phone agents"
+  - pattern: "\\bchatgpt\\b"
+    reason: "Searching for a consumer chatbot"
 
-product_definitions:
-  voice_ai:
-    objective: "Pipeline"
-    metrics: ["Leads", "MQLs", "SQOs", "Pipeline ($)", "Closed Won ($)"]
-  inference_api:
-    objective: "Awareness/Usage"
-    metrics: ["API keys created", "Active keys", "Usage revenue ($)"]
-
-attribution_settings:
-  default_lookback_days: 30
+# Terms matching these are never auto-negated (protect our brand and core product words).
+protected_terms:
+  - "relay"

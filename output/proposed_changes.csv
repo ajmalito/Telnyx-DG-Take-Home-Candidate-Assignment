@@ -1,14 +1,21 @@
-Search Term,Campaign,Match Type,Impressions,Clicks,Cost ($),Platform Conversions,CRM Leads,CPL,CTR,issue_type
-voice ai jobs,GS - NonBrand - Voice AI Agents,Broad,4100,190,1710,6,0,0.0,0.04634146341,Junk Keyword
-ai voice generator free,GS - NonBrand - Voice AI Agents,Broad,7300,260,2340,11,0,0.0,0.03561643836,Junk Keyword
-free ai voice changer,GS - NonBrand - Voice AI Agents,Broad,6200,210,1890,5,0,0.0,0.03387096774,Junk Keyword
-text to speech online free,GS - NonBrand - Voice AI Agents,Broad,3400,140,1260,3,0,0.0,0.04117647059,Junk Keyword
-ai receptionist for business,GS - NonBrand - AI Contact Center,Exact,4200,210,1680,9,8,210.0,0.05,Junk Keyword
-ai receptionist pricing,GS - NonBrand - AI Contact Center,Phrase,2500,150,1200,17,4,300.0,0.06,Junk Keyword
-ai receptionist free,GS - NonBrand - AI Contact Center,Broad,9100,330,2640,14,0,0.0,0.03626373626,Junk Keyword
-call center jobs remote,GS - NonBrand - AI Contact Center,Broad,8400,300,2400,12,0,0.0,0.03571428571,Junk Keyword
-ai customer service jobs,GS - NonBrand - AI Contact Center,Broad,1900,70,560,1,0,0.0,0.03684210526,Junk Keyword
-free llm api,INF - GS - Category Search,Broad,1900,90,540,1,0,0.0,0.04736842105,Junk Keyword
-chatgpt free,INF - GS - Category Search,Broad,3300,110,660,0,0,0.0,0.03333333333,Junk Keyword
-vapi status,GS - Competitor - Voice AI,Broad,2700,110,1320,0,0,0.0,0.04074074074,High Cost / Zero Conversion
-retell ai support,GS - Competitor - Voice AI,Broad,1600,70,840,0,0,0.0,0.04375,High Cost / Zero Conversion
+tier,action,term,campaign,match_type,cost_90d,platform_conv,crm_leads,est_monthly_saving,reason
+Auto-apply,Add exact-match negative,ai voice generator free,GS - NonBrand - Voice AI Agents,Broad,2340,11,0,780,"Looking for a free consumer tool. $2,340 spent, 0 CRM leads. Platform shows 11 conversion(s), but none became a CRM lead."
+Auto-apply,Add exact-match negative,free ai voice changer,GS - NonBrand - Voice AI Agents,Broad,1890,5,0,630,"Looking for a free consumer tool. $1,890 spent, 0 CRM leads. Platform shows 5 conversion(s), but none became a CRM lead."
+Auto-apply,Add exact-match negative,voice ai jobs,GS - NonBrand - Voice AI Agents,Broad,1710,6,0,570,"Job seeker, not a buyer. $1,710 spent, 0 CRM leads. Platform shows 6 conversion(s), but none became a CRM lead."
+Auto-apply,Add exact-match negative,text to speech online free,GS - NonBrand - Voice AI Agents,Broad,1260,3,0,420,"Looking for a free consumer tool. $1,260 spent, 0 CRM leads. Platform shows 3 conversion(s), but none became a CRM lead."
+Auto-apply,Add exact-match negative,chatgpt free,INF - GS - Category Search,Broad,660,0,0,220,"Looking for a free consumer tool. $660 spent, 0 CRM leads."
+Auto-apply,Add exact-match negative,free llm api,INF - GS - Category Search,Broad,540,1,0,180,"Looking for a free consumer tool. $540 spent, 0 CRM leads. Platform shows 1 conversion(s), but none became a CRM lead."
+Needs approval,Add as exact-match keyword,voice ai api,GS - NonBrand - Voice AI Agents,Phrase,5490,24,22,0,CPL $250 at or below campaign median $259 on Phrase match. Lock it in as exact to protect the volume.
+Needs approval,Add as exact-match keyword,ai call center software,GS - NonBrand - AI Contact Center,Phrase,4160,19,17,0,CPL $245 at or below campaign median $252 on Phrase match. Lock it in as exact to protect the volume.
+Needs approval,Add exact-match negative,ai receptionist free,GS - NonBrand - AI Contact Center,Broad,2640,14,0,880,"Looking for a free consumer tool. $2,640 spent, 0 CRM leads. Platform shows 14 conversion(s), but none became a CRM lead. Moved to approval: together these terms are 44% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Add exact-match negative,vapi login,GS - Competitor - Voice AI,Broad,2520,2,0,840,"Existing customer of a competitor looking for their own account or support. $2,520 spent, 0 CRM leads. Platform shows 2 conversion(s), but none became a CRM lead. Moved to approval: together these terms are 52% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Add exact-match negative,call center jobs remote,GS - NonBrand - AI Contact Center,Broad,2400,12,0,800,"Job seeker, not a buyer. $2,400 spent, 0 CRM leads. Platform shows 12 conversion(s), but none became a CRM lead. Moved to approval: together these terms are 44% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Add as exact-match keyword,build voice agent,GS - NonBrand - Voice AI Agents,Broad,2070,9,8,0,CPL $259 at or below campaign median $259 on Broad match. Lock it in as exact to protect the volume.
+Needs approval,Add exact-match negative,vapi status,GS - Competitor - Voice AI,Broad,1320,0,0,440,"Existing customer of a competitor looking for their own account or support. $1,320 spent, 0 CRM leads. Moved to approval: together these terms are 52% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Lower bid or tighten match type,open source llm api,INF - GS - Category Search,Broad,1260,4,3,0,"CPL $420 vs campaign median $111. It produces leads, so do not block it; review bid and landing page."
+Needs approval,Add exact-match negative,chatgpt voice mode,GS - NonBrand - AI Contact Center,Broad,960,3,0,320,"Searching for a consumer chatbot. $960 spent, 0 CRM leads. Platform shows 3 conversion(s), but none became a CRM lead. Moved to approval: together these terms are 44% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Add as exact-match keyword,retell ai vs,GS - Competitor - Voice AI,Phrase,960,3,3,0,CPL $320 at or below campaign median $320 on Phrase match. Lock it in as exact to protect the volume.
+Needs approval,Add exact-match negative,retell ai support,GS - Competitor - Voice AI,Broad,840,0,0,280,"Existing customer of a competitor looking for their own account or support. $840 spent, 0 CRM leads. Moved to approval: together these terms are 52% of the campaign's total spend in the window, above the 40% auto-apply cap."
+Needs approval,Add as exact-match keyword,llm inference api,INF - GS - Category Search,Phrase,780,8,7,0,CPL $111 at or below campaign median $111 on Phrase match. Lock it in as exact to protect the volume.
+Needs approval,Add as exact-match keyword,openai compatible api,INF - GS - Category Search,Phrase,570,6,6,0,CPL $95 at or below campaign median $111 on Phrase match. Lock it in as exact to protect the volume.
+Needs approval,Add exact-match negative,ai customer service jobs,GS - NonBrand - AI Contact Center,Broad,560,1,0,187,"Job seeker, not a buyer. $560 spent, 0 CRM leads. Platform shows 1 conversion(s), but none became a CRM lead. Moved to approval: together these terms are 44% of the campaign's total spend in the window, above the 40% auto-apply cap."
