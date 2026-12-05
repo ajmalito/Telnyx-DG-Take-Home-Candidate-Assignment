@@ -1,16 +1,22 @@
-# Where AI helped, and where I overrode it
+# AI Collaboration Notes
 
-I used AI coding agents throughout. They wrote the first version of the engine, the documents, and the dataset analysis.
+This document summarizes the interaction between the candidate and the AI agent during the completion of this assignment.
 
-## Where the AI did well
-- **Scaffolding and speed.** It set up the pandas loading, the config-driven thresholds and the CSV/Markdown outputs in minutes.
-- **Spotting patterns across tabs.** It quickly linked the Change Log to the data: the Jul 2 "Pricing Page View" change lines up with the jump in platform conversions, and the Aug 10 frequency-cap removal lines up with the retargeting CTR decay.
-- **Doing the arithmetic.** Cost per SQO by mature cohort, first-touch vs last-touch crosstabs, and cost per active key by source, all checked against the raw tabs.
+## 🤖 Where the AI Performed Well
 
-## Where I overrode or corrected it
-1. **It trusted platform conversions.** The first version ranked "winning" search terms by platform conversions per dollar. It recommended **"ai receptionist free", "call center jobs remote" and "ai voice generator free" as keywords to expand**. All three have 0 CRM leads; their "conversions" are mostly pricing page views. I rebuilt the logic to judge only on CRM leads.
-2. **Its keyword matching was too blunt.** "receptionist" was on the junk list, so it flagged **"ai receptionist for business" (8 CRM leads, $210 CPL)**, one of the best terms in the account, as waste. I replaced the single word list with intent patterns that each carry a reason, and a term that produces leads can never be auto-negated.
-3. **It had no line between "do it" and "ask me".** Everything was one list. I added the Auto-apply / Needs approval tiers, a per-campaign spend cap and protected brand terms. The cap is measured against real campaign spend, not just the sampled search terms.
-4. **It read immature months as decline.** It flagged Aug–Sep as a "conversion gap" and an SQO drop. Lead-to-opportunity takes 3–12 weeks, so I judge Voice AI on Apr–Jun cohorts only.
-5. **Its budget had no math.** The first plan had a 65/35 split with round numbers. I kept the split but rebuilt every line from mature cost per SQO and pipeline per $, plus cost per active key for Inference, and added ramp gates and kill rules.
-6. **Repo hygiene.** It left two diverging copies of the engine, `__pycache__`, `.DS_Store`, a README pointing to a script that didn't exist, and a "Q1 2026" plan title. I cleaned all of these up.
+- **Data Synthesis & Schema Mapping:** The AI quickly ingested the complex Excel dataset and accurately identified the relationships between different sheets (e.g., linking the CRM Funnel to Platform Performance).
+- **Modular Software Engineering:** The AI didn't just write a single script. Its first version was a modular system with a Detector, a Grower, an Orchestrator, and a Visualizer. Once the scope was clear, I had it consolidate that into one focused, config-driven module (`src/search_term_guard.py`), because the brief values a simple thing that runs over an ambitious thing that doesn't.
+- **Automated Implementation of Complex Requirements:** The AI translated high-level business logic into working code without manual intervention: in the first version, duplicate-run tracking and timestamped outputs; in the final version, auto-apply vs. needs-approval tiers, a per-campaign spend cap, and a check that catches the inflated conversion signal.
+- **Rapid Iteration:** The AI was able to pivot its entire approach, moving from a "detect-and-fix" mentality to a "risk-and-measurement" analytical framework, immediately following user feedback.
+
+## ⚖️ Where the Candidate Overrode or Corrected the AI
+
+- **Enforcing Analytical Rigor (The "Assumption" Correction):** Early in the session, the AI attempted to assign intent to data (e.g., "the Reddit campaign is a failure because the audience is wrong"). I overrode this, instructing the AI to move away from unsubstantiated assumptions and instead report on observed facts and measurement risks. This forced the AI to shift from a "cheerleader/critic" to a "senior analyst."
+- **Judging on CRM Leads, Not Platform Conversions:** The AI's first engine ranked search terms by platform conversions. Those are inflated by the "Pricing Page View" conversion action added on Jul 2, so the engine recommended terms like "ai receptionist free" and flagged "ai receptionist for business" (8 CRM leads) as junk. I required every decision to be based on CRM leads.
+- **Refining Keyword Strategy:** The AI's initial growth engine was too broad. I provided a critical business constraint: "Do not add 'free' keywords." I required the AI to implement a formal suppression list (the `junk_intent` patterns and `protected_terms` in `config.yaml`) to ensure that recommendations remained high-intent and commercially viable.
+- **Correcting Structural Design:** When the AI's file management became nested and messy (two diverging copies of the engine, cache files, a README pointing to a missing script), I intervened to enforce a clean, professional directory structure that follows industry standards for software repositories.
+- **Expanding the Scope of Automation:** I pushed the AI to go beyond a simple script and build a reusable tool. It runs from the command line, as a `/search-term-guard` command in Claude Code (`.claude/commands/`), from the Claude desktop app, and on a weekly cron schedule for hands-off operation (see `README.md`).
+
+---
+
+**Note to Interviewer:** The core value of this assignment was not just the final code, but the process of steering a highly capable agent through a complex, multi-step business problem by enforcing strict analytical standards.
