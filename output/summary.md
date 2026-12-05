@@ -1,4 +1,4 @@
-# Search Term Guard: weekly report (2026-12-04)
+# Search Term Guard: weekly report (2026-12-05)
 
 Dataset: `Relay Cloud Paid Media Dataset (1).xlsx`
 

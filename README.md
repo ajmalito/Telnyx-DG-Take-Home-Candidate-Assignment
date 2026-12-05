@@ -5,7 +5,7 @@
 | 1. Diagnosis (1 page) | [`diagnosis.md`](diagnosis.md) |
 | 2. Plan + 3-month budget | [`plan.md`](plan.md) |
 | 3. Automation: **Search Term Guard** | `run.py`, `src/search_term_guard.py`, `config.yaml` |
-| Output on your dataset | [`output/summary.md`](output/summary.md), [`output/proposed_changes.csv`](output/proposed_changes.csv), [`output/auto_apply_negatives.csv`](output/auto_apply_negatives.csv) |
+| Output on your dataset | [`output/dashboard.html`](output/dashboard.html), [`output/summary.md`](output/summary.md), [`output/proposed_changes.csv`](output/proposed_changes.csv), [`output/auto_apply_negatives.csv`](output/auto_apply_negatives.csv) |
 | Where AI helped / where I overrode it | [`AI_NOTES.md`](AI_NOTES.md) |
 
 ---
@@ -41,10 +41,10 @@ You'll see something like:
 ```
 Read 28 search terms from Relay Cloud Paid Media Dataset (1).xlsx
 6 auto-apply, 14 need approval, 4 conversion-signal warnings
-Wrote summary.md, proposed_changes.csv, auto_apply_negatives.csv to .../output
+Wrote summary.md, dashboard.html, proposed_changes.csv, auto_apply_negatives.csv to .../output
 ```
 
-**Then open `output/summary.md`.** It's the plain-language report.
+**Then open `output/dashboard.html` in your browser** (charts plus every proposed change), or read `output/summary.md` for the plain-language report.
 
 **Using your own copy of the dataset:** drop the `.xlsx` into the `data/` folder (the newest file there is used automatically), or point at it directly:
 
@@ -54,7 +54,8 @@ python3 run.py --data "/path/to/Relay Cloud Paid Media Dataset.xlsx"
 
 | File in `output/` | What it is |
 |---|---|
-| `summary.md` | **Start here.** Wasted spend, what's safe to auto-apply, what needs you, and warnings. |
+| `dashboard.html` | **Start here.** Open in any browser, works offline. Wasted spend by term, the conversion-signal problem, and every change with its reason. |
+| `summary.md` | Plain-language version of the same report. Wasted spend, what's safe to auto-apply, what needs you, and warnings. |
 | `proposed_changes.csv` | Every proposed change with tier, numbers and reasoning. Opens in Excel or Google Sheets. |
 | `auto_apply_negatives.csv` | Upload-ready negative keywords (Google Ads Editor format). |
 

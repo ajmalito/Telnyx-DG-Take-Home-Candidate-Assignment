@@ -10,6 +10,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from src.search_term_guard import AUTO, HUMAN, SearchTermGuard  # noqa: E402
+from src import dashboard  # noqa: E402
 
 
 def newest_dataset():
@@ -89,11 +90,13 @@ def main():
                    "Criterion Type": "Negative exact"})[["Campaign", "Keyword", "Criterion Type"]] \
         .to_csv(os.path.join(args.output, "auto_apply_negatives.csv"), index=False)
     write_summary(os.path.join(args.output, "summary.md"), data_file, changes, signal, cfg["window_days"])
+    dashboard.build(os.path.join(args.output, "dashboard.html"), os.path.basename(data_file), changes, signal,
+                    platform, crm, cfg["window_days"])
 
     print(f"Read {len(st)} search terms from {os.path.basename(data_file)}")
     print(f"{(changes['tier'] == AUTO).sum()} auto-apply, {(changes['tier'] == HUMAN).sum()} need approval, "
           f"{len(signal)} conversion-signal warnings")
-    print(f"Wrote summary.md, proposed_changes.csv, auto_apply_negatives.csv to {args.output}")
+    print(f"Wrote summary.md, dashboard.html, proposed_changes.csv, auto_apply_negatives.csv to {args.output}")
 
 
 if __name__ == "__main__":
